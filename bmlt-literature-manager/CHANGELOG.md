@@ -2,6 +2,11 @@
 
 All notable changes to BMLT Literature Manager.
 
+## 7.0.1 — 2026-12-02
+
+- Fix: behind a page cache that keeps the order page despite its no-cache headers (a CDN such as Cloudflare with an edge cache time, or a host or plugin that replaces the headers), every visitor got the same copy of the form, with the same form token, timestamp and security token. Two orders with the same details from that copy were taken as one order submitted twice: the second was not saved and no email was sent for it. After a day the shared security token expired and every order was refused with "Your session expired". The form now asks the site for its own tokens as soon as it loads, with a POST to admin-ajax.php that no cache answers; without JavaScript, or if that request fails, it uses the tokens in the page as before.
+- Still exclude the order page from page caching (see the FAQ): confirmation pages contain the requester's details.
+
 ## 7.0.0 — 2026-10-22
 
 Storage moves to the WordPress database:

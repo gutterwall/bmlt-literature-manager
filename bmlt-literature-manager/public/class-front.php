@@ -3,7 +3,7 @@
  * Front-end controller.
  *
  * @package BMLT_Lit
- * @version 7.0.0
+ * @version 7.0.1
  */
 
 namespace BMLT_Lit\Front;
@@ -36,6 +36,11 @@ class Front {
 	);
 
 	/**
+	 * admin-ajax.php action that hands out fresh form-session values.
+	 */
+	const SESSION_ACTION = 'bmlt_lit_form_session';
+
+	/**
 	 * Register hooks.
 	 */
 	public static function init() {
@@ -43,6 +48,36 @@ class Front {
 		add_action( 'template_redirect', array( __CLASS__, 'maybe_no_cache' ), 1 );
 		add_action( 'template_redirect', array( __CLASS__, 'handle_submission' ) );
 		add_action( 'admin_post_bmlt_lit_print_order', array( __CLASS__, 'print_order' ) );
+		add_action( 'wp_ajax_' . self::SESSION_ACTION, array( __CLASS__, 'ajax_form_session' ) );
+		add_action( 'wp_ajax_nopriv_' . self::SESSION_ACTION, array( __CLASS__, 'ajax_form_session' ) );
+	}
+
+	/**
+	 * Fresh form-session values (form token, timestamp, security token) for one visitor's copy of the order form.
+	 *
+	 * Some page caches (a CDN with an edge TTL, or a layer that replaces WordPress's no-cache headers) store the
+	 * order form anyway and hand every visitor the same tokens. The form's script asks for its own values with a
+	 * POST, which no cache answers, as soon as the page loads.
+	 *
+	 * @return array{token: string, ts: string, nonce: string}
+	 */
+	public static function form_session() {
+		return array(
+			'token' => wp_generate_password( 32, false, false ),
+			'ts'    => self::time_token(),
+			'nonce' => wp_create_nonce( 'bmlt_lit_submit_order' ),
+		);
+	}
+
+	/**
+	 * AJAX handler (logged in or not): sends form_session() as JSON, never cached.
+	 */
+	public static function ajax_form_session() {
+		nocache_headers();
+		if ( 'POST' !== ( isset( $_SERVER['REQUEST_METHOD'] ) ? strtoupper( sanitize_key( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) ) : '' ) ) {
+			wp_send_json_error( null, 405 );
+		}
+		wp_send_json_success( self::form_session() );
 	}
 
 	/**
@@ -317,6 +352,11 @@ class Front {
 		$form_id = 'bmlt-lit-form-' . wp_generate_password( 6, false, false );
 		$js      = array(
 			'formId'       => $form_id,
+			// A fresh form (not one shown again after a review or an error, which no cache stores) fetches its own tokens.
+			'session'      => empty( self::$state['hidden']['token'] ) ? array(
+				'url'    => admin_url( 'admin-ajax.php' ),
+				'action' => self::SESSION_ACTION,
+			) : null,
 			'currency'     => array(
 				'symbol'   => (string) $s['currency_symbol'],
 				'position' => (string) $s['currency_position'],

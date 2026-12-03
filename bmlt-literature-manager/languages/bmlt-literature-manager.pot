@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: BMLT Literature Manager 7.0.0\n"
+"Project-Id-Version: BMLT Literature Manager 7.0.1\n"
 "Report-Msgid-Bugs-To: https://github.com/gutterwall/bmlt-literature-manager/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"

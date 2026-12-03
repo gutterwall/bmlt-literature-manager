@@ -3,7 +3,7 @@
  * BMLT Root Server client (Semantic / client_interface JSON API).
  *
  * @package BMLT_Lit
- * @version 7.0.0
+ * @version 7.0.1
  */
 
 namespace BMLT_Lit;

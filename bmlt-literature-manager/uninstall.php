@@ -6,7 +6,7 @@
  * (Literature → Settings → Advanced). Otherwise the tables and options are left untouched.
  *
  * @package BMLT_Lit
- * @version 7.0.0
+ * @version 7.0.1
  */
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;

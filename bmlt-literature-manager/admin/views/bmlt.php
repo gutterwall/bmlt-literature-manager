@@ -3,7 +3,7 @@
  * BMLT / Areas view.
  *
  * @package BMLT_Lit
- * @version 7.0.0
+ * @version 7.0.1
  *
  * @var array      $opts
  * @var array      $tree

@@ -3,7 +3,7 @@
  * [bmlt_literature_manager] view.
  *
  * @package BMLT_Lit
- * @version 7.0.0
+ * @version 7.0.1
  *
  * @var array    $config
  * @var string[] $categories

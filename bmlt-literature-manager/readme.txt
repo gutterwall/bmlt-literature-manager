@@ -4,7 +4,7 @@ Tags: narcotics anonymous, bmlt, literature, inventory, orders
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 7.0.0
+Stable tag: 7.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -114,7 +114,7 @@ Yes. Add `define( 'BMLT_LIT_SMTP_PASSWORD', 'your-password' );` to wp-config.php
 Yes. Render your widget with the `bmlt_lit_order_form_captcha` action and validate it with the `bmlt_lit_validate_captcha` filter (return true, or a WP_Error to block).
 
 = Does page caching affect the order form? =
-Exclude the order page from full-page caching so that each visitor gets a fresh security token. If a token expires the form is re-shown with the visitor's entries preserved.
+Exclude the order page (and its confirmation links, which contain `bmlt_lit_order`) from full-page caching, including any CDN such as Cloudflare. The plugin marks the page not to be cached, but some caches keep it anyway. Since 7.0.1 the form fetches fresh tokens for each visitor when it loads, so orders still work from a cached copy; confirmation pages, which show the requester's details, should still never be cached. To check, load the order page twice: the response header `cf-cache-status` (Cloudflare) should not be `HIT`.
 
 == Developer hooks ==
 
@@ -127,6 +127,9 @@ Exclude the order page from full-page caching so that each visitor gets a fresh 
 * `bmlt_lit_order_form_captcha` (action) and `bmlt_lit_validate_captcha` (filter, $valid, $post).
 
 == Changelog ==
+
+= 7.0.1 =
+* Fix: behind a page cache that ignores the order page's no-cache headers (for example a Cloudflare edge cache time), every visitor got the same form tokens. A second order with the same details was taken as a double submission and not saved or emailed, and after a day every order was refused as expired. The form now fetches its own tokens when it loads (a POST, which caches do not answer).
 
 = 7.0.0 =
 * Storage: all data moved from JSON files to the WordPress database — the plugin's own InnoDB tables (created with dbDelta) and options. Upgrading moves version 6 data automatically, in one transaction; the old folder is kept until you delete it from Tools / Status.

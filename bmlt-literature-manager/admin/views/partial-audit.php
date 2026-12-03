@@ -3,7 +3,7 @@
  * Inventory audit table partial. Expects $adjusts (audit rows) or $history.
  *
  * @package BMLT_Lit
- * @version 7.0.0
+ * @version 7.0.1
  */
 
 use BMLT_Lit\Audit;

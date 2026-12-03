@@ -3,7 +3,7 @@
  * Public order form view.
  *
  * @package BMLT_Lit
- * @version 7.0.0
+ * @version 7.0.1
  *
  * @var string $form_id
  * @var array  $atts

@@ -6,7 +6,7 @@
  * these normalizers: only whitelisted keys survive, every value is type-checked, cast and sanitized.
  *
  * @package BMLT_Lit
- * @version 7.0.0
+ * @version 7.0.1
  */
 
 namespace BMLT_Lit;

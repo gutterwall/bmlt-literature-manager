@@ -4,7 +4,7 @@
  * versions 2 to 6, or the database tables and options of version 1.0.
  *
  * @package BMLT_Lit
- * @version 7.0.0
+ * @version 7.0.1
  */
 
 namespace BMLT_Lit;
