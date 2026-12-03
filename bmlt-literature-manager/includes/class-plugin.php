@@ -3,7 +3,7 @@
  * Core plugin bootstrap.
  *
  * @package BMLT_Lit
- * @version 7.0.0
+ * @version 7.0.1
  */
 
 namespace BMLT_Lit;

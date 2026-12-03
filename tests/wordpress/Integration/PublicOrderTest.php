@@ -403,4 +403,41 @@ class PublicOrderTest extends TestCase {
 
 		$this->assertStringContainsString( 'not available yet', do_shortcode( '[bmlt_literature_order area="105"]' ), 'Areas that are not selected are ignored' );
 	}
+
+
+	/**
+	 * A cache that ignores the no-cache headers (a CDN edge TTL, as on a live site) serves every visitor the same
+	 * form. Each visitor's copy fetches its own token, timestamp and security token, and orders placed with them work.
+	 */
+	public function test_each_visitor_gets_a_fresh_form_session_even_from_a_cached_page() {
+		$html = do_shortcode( '[bmlt_literature_order]' );
+		$this->assertSame( 1, preg_match( '#<script type="application/json" class="bmlt-lit-data">(.*?)</script>#s', $html, $m ) );
+		$data = json_decode( $m[1], true );
+		$this->assertSame( admin_url( 'admin-ajax.php' ), $data['session']['url'] );
+		$this->assertSame( \BMLT_Lit\Front\Front::SESSION_ACTION, $data['session']['action'] );
+
+		$a = \BMLT_Lit\Front\Front::form_session();
+		$b = \BMLT_Lit\Front\Front::form_session();
+		$this->assertNotSame( $a['token'], $b['token'], 'every copy of the form gets its own token' );
+		$this->assertSame( 32, strlen( $a['token'] ) );
+		$this->assertSame( 1, wp_verify_nonce( $a['nonce'], 'bmlt_lit_submit_order' ) );
+
+		// Two people with identical details and items, each on their own copy of one cached page: two orders.
+		$general                       = Settings::general();
+		$general['min_submit_seconds'] = 0;
+		Settings::update( Settings::GENERAL, $general );
+		$first  = $this->place_order( $this->order_post( array( 'BT' => 1 ), array( 'bmlt_lit_token' => $a['token'], 'bmlt_lit_ts' => $a['ts'], 'bmlt_lit_nonce' => $a['nonce'] ) ) );
+		$second = $this->place_order( $this->order_post( array( 'BT' => 1 ), array( 'bmlt_lit_token' => $b['token'], 'bmlt_lit_ts' => $b['ts'], 'bmlt_lit_nonce' => $b['nonce'] ) ) );
+		$this->assertNotNull( $first['order'] );
+		$this->assertNotNull( $second['order'] );
+		$this->assertNotSame( $first['order']->id, $second['order']->id );
+		$this->assertSame( 2, Orders::count_all() );
+
+		// A form shown again after a review or an error is never cached and keeps its token (double-submit protection).
+		$r = $this->submit( $this->order_post( array( 'BT' => 1 ), array( 'bmlt_lit_step' => 'edit' ) ) );
+		$this->assertNull( $r['redirect'] );
+		$html = do_shortcode( '[bmlt_literature_order]' );
+		preg_match( '#<script type="application/json" class="bmlt-lit-data">(.*?)</script>#s', $html, $m );
+		$this->assertNull( json_decode( $m[1], true )['session'] );
+	}
 }

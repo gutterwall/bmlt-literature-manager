@@ -3,7 +3,7 @@
  * Item create/edit view.
  *
  * @package BMLT_Lit
- * @version 7.0.0
+ * @version 7.0.1
  *
  * @var object|null $item
  * @var string[]    $categories

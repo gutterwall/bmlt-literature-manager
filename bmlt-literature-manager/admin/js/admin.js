@@ -1,6 +1,6 @@
 /**
  * BMLT Literature Manager — admin enhancements (vanilla JS, no dependencies).
- * @version 7.0.0
+ * @version 7.0.1
  */
 ( function () {
 	'use strict';

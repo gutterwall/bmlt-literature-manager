@@ -1,6 +1,6 @@
 # BMLT Literature Manager — Administrator Guide
 
-_Version 7.0.0_
+_Version 7.0.1_
 
 This guide walks through setting up and running the plugin. Menu locations refer to the **Literature** menu in the WordPress dashboard.
 
@@ -135,7 +135,7 @@ Set the sender under **Settings → Email** and use **Send Test Email**. Errors 
 - Worker page: `[bmlt_literature_manager]` (attributes: `default_tab`, `area`).
 - History page: `[bmlt_literature_orders]` (attribute: `area`).
 
-Worker and history pages require login and the right capability, so it is safe if someone learns the URL. Exclude the public order page from full-page caching.
+Worker and history pages require login and the right capability, so it is safe if someone learns the URL. Exclude the public order page from full-page caching, including a CDN such as Cloudflare (a cache rule that bypasses the page and URLs containing `bmlt_lit_`). The form still works from a cached copy, because it fetches fresh tokens for each visitor when it loads, but confirmation pages show the requester's details and must not be cached.
 
 ## 13. Processing orders
 

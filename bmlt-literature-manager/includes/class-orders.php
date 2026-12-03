@@ -5,7 +5,7 @@
  * Every change to an order, its lines, its history and the inventory it affects happens in one transaction.
  *
  * @package BMLT_Lit
- * @version 7.0.0
+ * @version 7.0.1
  */
 
 namespace BMLT_Lit;

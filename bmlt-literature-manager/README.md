@@ -2,7 +2,7 @@
 
 A WordPress plugin for Narcotics Anonymous service bodies to take literature orders from groups, track inventory separately for each Area, flag special orders, and route orders to each Area's literature workers. Meetings and Areas come from your BMLT Root Server.
 
-- **Version:** 7.0.0
+- **Version:** 7.0.1
 - **Requires:** WordPress 5.9+, PHP 7.4+
 - **License:** GPL-2.0-or-later
 

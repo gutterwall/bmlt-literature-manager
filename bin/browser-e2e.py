@@ -254,6 +254,8 @@ def place_order(b, site, meeting_search, meeting_id, lines, name, phone, mail):
     b.call('Network.clearBrowserCookies')
     b.go(site + '/order-literature/')
     b.wait('!!document.querySelector(".bmlt-lit-cat-tab") && !document.querySelector(".bmlt-lit-meeting-search-wrap").hidden')
+    # The form fetches its own tokens (a cached copy of the page would share them with other visitors).
+    b.wait('!!document.querySelector("form[data-bmlt-lit-order-form][data-bmlt-lit-session=fresh]")')
     set_value(b, js_str('.bmlt-lit-meeting-search'), meeting_search)
     b.wait('!!document.querySelector(\'.bmlt-lit-meeting-select option[value="' + str(meeting_id) + '"]\')')
     set_value(b, js_str('.bmlt-lit-meeting-select'), meeting_id, 'change')

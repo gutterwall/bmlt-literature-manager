@@ -4,7 +4,7 @@
  * Tabs for each group (category) of literature, search across all groups, special-order items sorted
  * to the bottom for the selected Area, special-order flags, pagination and a running total.
  * Prices, availability and totals are always recalculated on the server (Review step).
- * @version 7.0.0
+ * @version 7.0.1
  */
 ( function () {
 	'use strict';
@@ -48,6 +48,37 @@
 		return span;
 	}
 
+	/**
+	 * Replace the form token, timestamp and security token with fresh ones for this visitor. A page cache may have
+	 * served everyone the same copy of the form; the POST is never cached. If it fails, the copied values are used.
+	 */
+	function refreshSession( form, session ) {
+		if ( ! session || ! session.url || ! window.fetch ) {
+			return;
+		}
+		window.fetch( session.url, {
+			method: 'POST',
+			credentials: 'same-origin',
+			cache: 'no-store',
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+			body: 'action=' + encodeURIComponent( session.action )
+		} ).then( function ( r ) {
+			return r.ok ? r.json() : null;
+		} ).then( function ( res ) {
+			if ( ! res || ! res.success || ! res.data ) {
+				return;
+			}
+			var map = { bmlt_lit_token: res.data.token, bmlt_lit_ts: res.data.ts, bmlt_lit_nonce: res.data.nonce };
+			Object.keys( map ).forEach( function ( name ) {
+				var input = form.querySelector( 'input[name="' + name + '"]' );
+				if ( input && typeof map[ name ] === 'string' && map[ name ] ) {
+					input.value = map[ name ];
+				}
+			} );
+			form.setAttribute( 'data-bmlt-lit-session', 'fresh' );
+		} ).catch( function () {} );
+	}
+
 	function init( form ) {
 		var dataEl = form.querySelector( '.bmlt-lit-data' );
 		if ( ! dataEl ) {
@@ -59,6 +90,7 @@
 		} catch ( e ) {
 			return;
 		}
+		refreshSession( form, data.session );
 		var S = data.strings;
 		var root = form.closest( '.bmlt-lit-order-form' ) || form;
 		var select = form.querySelector( '.bmlt-lit-meeting-select' );

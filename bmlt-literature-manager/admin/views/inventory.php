@@ -3,7 +3,7 @@
  * Area inventory view.
  *
  * @package BMLT_Lit
- * @version 7.0.0
+ * @version 7.0.1
  *
  * @var int    $area
  * @var bool   $tracked

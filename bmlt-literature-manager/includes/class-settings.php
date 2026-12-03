@@ -4,7 +4,7 @@
  * identity of the site's literature data ("bmlt_literature_store").
  *
  * @package BMLT_Lit
- * @version 7.0.0
+ * @version 7.0.1
  */
 
 namespace BMLT_Lit;
