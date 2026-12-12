@@ -169,7 +169,8 @@ class AdminTest extends TestCase {
 		);
 		$t = Settings::template( 'worker' );
 		$this->assertSame( 'Order {order_number} Bcc: x@example.org', $t['subject'] );
-		$this->assertSame( '<p>{order_items}</p>alert(1)', $t['body'] );
+		// WordPress 7.2+ drops a script's text along with its tags; earlier versions keep the text.
+		$this->assertContains( $t['body'], array( '<p>{order_items}</p>alert(1)', '<p>{order_items}</p>' ) );
 
 		// Only site administrators change permissions.
 		$this->assertStringStartsWith( 'DIE:', $this->post( self::$settings_mgr, 'save_permissions', 'bmlt_lit_save_permissions', array( 'perm' => array( self::$settings_mgr => array( 'caps' => Permissions::caps() ) ) ) ) );

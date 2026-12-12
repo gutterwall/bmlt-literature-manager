@@ -222,7 +222,8 @@ class ImportExportTest extends TestCase {
 		$this->assertSame( '', $d['settings']['bmlt']['root_url'] );
 		$this->assertSame( array( 101 ), $d['settings']['bmlt']['selected_areas'] );
 		$this->assertStringNotContainsString( "\n", $d['settings']['templates']['worker']['subject'] );
-		$this->assertSame( '<p>Hi</p>bad()', $d['settings']['templates']['worker']['body'] );
+		// WordPress 7.2+ drops a script's text along with its tags; earlier versions keep the text.
+		$this->assertContains( $d['settings']['templates']['worker']['body'], array( '<p>Hi</p>bad()', '<p>Hi</p>' ) );
 		$this->assertSame( 'Book', $d['catalog']['items'][7]['name'] );
 		$this->assertSame( '0.00', $d['catalog']['items'][7]['price'] );
 		$this->assertSame( '', $d['catalog']['items'][7]['image_url'] );
